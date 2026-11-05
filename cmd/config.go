@@ -33,6 +33,9 @@ type senecaConfig struct {
 	Questions           []string `toml:"questions"`
 	AnchorQuestionIndex *int     `toml:"anchor_question_index"`
 	ReflectionsPath     *string  `toml:"reflections_path"`
+	// Motion is whether the daily form eases a new question or screen in. It
+	// belongs to the machine, like the editor; absent means on.
+	Motion *bool `toml:"motion"`
 }
 
 // reviewFileConfig is the `[review]` table: the settings `seneca review`
@@ -94,6 +97,16 @@ func supersededConfigKeys(home string) []string {
 		keys = append(keys, "seneca.anchor_question_index")
 	}
 	return keys
+}
+
+// loadMotion reads `[seneca].motion`; an absent key, like an absent file,
+// means the form animates.
+func loadMotion(home string) (bool, error) {
+	cfg, err := loadConfigFile(home)
+	if err != nil {
+		return false, err
+	}
+	return cfg.Seneca.Motion == nil || *cfg.Seneca.Motion, nil
 }
 
 func loadReviewSettings(home string) (reviewSettings, error) {

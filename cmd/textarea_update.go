@@ -8,7 +8,25 @@ import (
 // Key handling for the daily form. Each phase owns its own key map; nothing
 // here renders.
 
+// Update wraps the form's key handling with its motion: the next key finishes
+// a fade at once, and a key that reaches another question or screen starts one.
 func (m reflectionModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if next, cmd, ok := m.handleMotionMsg(msg); ok {
+		return next, cmd
+	}
+	if _, ok := msg.(tea.KeyPressMsg); ok {
+		m.stopFade()
+	}
+	before := m.screen()
+	updated, cmd := m.update(msg)
+	next := updated.(reflectionModel)
+	if fade := next.noteSwitch(before); fade != nil {
+		cmd = tea.Batch(cmd, fade)
+	}
+	return next, cmd
+}
+
+func (m reflectionModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width

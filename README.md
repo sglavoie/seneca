@@ -96,6 +96,7 @@ questions = [
   "What should I carry into tomorrow?",
 ]
 anchor_question_index = 3
+motion = true
 
 [review]
 harness = "claude"
@@ -109,6 +110,12 @@ If the config file, `[seneca]` table, or `questions` value is missing, Seneca
 uses the default three questions. When `questions` is present, it replaces the
 defaults everywhere: the TUI, saved Markdown headings, edit prefill, the
 `Intention` anchor, and AI review prompts.
+
+`motion` eases each question in when you Tab to it, and the review and context
+screens when you open or leave them, over about a sixth of a second; only
+colors change, and the next key finishes it at once. It is on when absent; set
+it to `false` to keep the form still. Like the reflections path and the editor,
+it belongs to the machine, not to the journal's settings.
 
 `reflections_path` must be an absolute path or start with `~/`. `SENECA_FILE`
 still overrides it for one-off runs and scripts.

@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"github.com/sglavoie/seneca/engine"
+	"image/color"
 	"os"
 
 	"charm.land/bubbles/v2/textarea"
@@ -44,6 +45,8 @@ type reflectionTUIConfig struct {
 	// initial holds per-configured-question starting values when editing.
 	initial []string
 	context engine.ContinuityContext
+	// motion eases a new question or screen in; config.toml can turn it off.
+	motion bool
 }
 
 type reflectionModel struct {
@@ -68,6 +71,12 @@ type reflectionModel struct {
 	titleActiveStyle   lipgloss.Style
 	titleInactiveStyle lipgloss.Style
 	statusStyle        lipgloss.Style
+	// motion, the fade in progress, and the colors the terminal reported it
+	// draws with; see textarea_motion.go.
+	motion           bool
+	fade             formFade
+	canvasBackground color.Color
+	canvasForeground color.Color
 }
 
 // buildReflectionFields orders the form: the narrative follow-through first,
@@ -142,6 +151,7 @@ func newReflectionModel(cfg reflectionTUIConfig, isDark bool) reflectionModel {
 		fields:        fields,
 		date:          cfg.date,
 		context:       cfg.context,
+		motion:        cfg.motion,
 		titleActiveStyle: lipgloss.NewStyle().
 			Bold(true).
 			Foreground(activeColor),
@@ -153,7 +163,7 @@ func newReflectionModel(cfg reflectionTUIConfig, isDark bool) reflectionModel {
 }
 
 func (m reflectionModel) Init() tea.Cmd {
-	return textarea.Blink
+	return tea.Batch(textarea.Blink, m.motionInit())
 }
 
 // collectResult splits the finished textareas back out by field role.

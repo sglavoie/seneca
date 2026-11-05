@@ -63,6 +63,10 @@ func runReflection(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
+	motion, err := loadMotion(home)
+	if err != nil {
+		return err
+	}
 
 	path, err := resolveFilePathForHome(home, os.Getenv)
 	if err != nil {
@@ -98,6 +102,7 @@ func runReflection(cmd *cobra.Command, args []string) error {
 		date:      today,
 		initial:   draft.Initial,
 		context:   draft.Context,
+		motion:    motion,
 	}
 	keptPath, restored := restoreKeptDraft(os.Stdout, journal, draft, &form)
 

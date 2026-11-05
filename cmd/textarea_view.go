@@ -33,12 +33,17 @@ func (m reflectionModel) View() tea.View {
 	}
 
 	var b strings.Builder
+	// fadeFrom is the first row a tab between questions eases in: the title
+	// and the field, beneath the context, the header, and the step dots, which
+	// say where the author now is and so change at once.
+	fadeFrom := 0
 
 	// Context sits above everything: it is what today is answering, and it
 	// stays put while the author tabs between fields.
 	if lines := m.contextLines(m.width); len(lines) > 0 {
 		b.WriteString(strings.Join(lines, "\n"))
 		b.WriteString("\n\n")
+		fadeFrom += len(lines) + 1
 	}
 
 	header := lipgloss.NewStyle().Bold(true).Render(fmt.Sprintf("Seneca -- Evening Reflection  %s", m.date))
@@ -59,6 +64,7 @@ func (m reflectionModel) View() tea.View {
 	}
 	b.WriteString(strings.Join(steps, " "))
 	b.WriteString("\n\n")
+	fadeFrom += 4
 
 	title := m.renderFieldTitle(m.active, questionTitleWidth(m.width))
 	b.WriteString(title)
@@ -78,7 +84,10 @@ func (m reflectionModel) View() tea.View {
 	}
 	b.WriteString(status)
 
-	v := tea.NewView(b.String())
+	content := b.String()
+	// The footer is the last line, and it stays put.
+	content = m.fadeRows(content, fadeFrom, strings.Count(content, "\n"))
+	v := tea.NewView(content)
 	v.AltScreen = true
 	return v
 }
@@ -107,6 +116,7 @@ func (m reflectionModel) scrollableView(body string, offset int, footerParts []s
 	visible := strings.Join(allLines[offset:end], "\n")
 	footer := m.statusStyle.Render(strings.Join(footerParts, "   "))
 
+	visible = m.fadeRows(visible, 0, end-offset)
 	v := tea.NewView(visible + "\n" + footer)
 	v.AltScreen = true
 	return v
