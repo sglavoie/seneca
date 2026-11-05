@@ -270,6 +270,11 @@ func moduleDirFromRepositoryRoot(t *testing.T) (string, bool) {
 // refusals be proven against a written-down block rather than only against this
 // repository's own README.
 func installSequenceIssues(readme, moduleDir string) []string {
+	if moduleDir == "." {
+		// The module is the repository root: `just install` resolves from a
+		// fresh clone with no directory change to state.
+		return nil
+	}
 	changeDir, installedAt := -1, -1
 	for i, line := range strings.Split(readme, "\n") {
 		switch {
